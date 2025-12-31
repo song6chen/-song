@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>给你的歌</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e6f7ff 0%, #b3e0ff 100%);
+            position: relative;
+        }
+        .lyric-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 50px 70px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 15px 35px rgba(31, 100, 150, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            max-width: 80%;
+        }
+        .lyric-text {
+            font-size: 2.8em;
+            color: #2c5a7f;
+            line-height: 1.5;
+            font-weight: normal;
+            text-shadow: 1px 1px 3px rgba(255,255,255,0.8);
+        }
+        .decoration {
+            position: absolute;
+            font-size: 3.5em;
+            opacity: 0.7;
+            z-index: 1;
+        }
+        .rose-tl { top: 10%; left: 5%; transform: rotate(-15deg); }
+        .rose-tr { top: 10%; right: 5%; transform: rotate(15deg); }
+        .rose-bl { bottom: 10%; left: 5%; transform: rotate(15deg); }
+        .rose-br { bottom: 10%; right: 5%; transform: rotate(-15deg); }
+        .falling-element {
+            position: absolute;
+            top: -50px;
+            z-index: 0;
+            user-select: none;
+            pointer-events: none;
+        }
+        .snowflake { font-size: 1.8em; color: #8ac6ff; opacity: 0.9; }
+        .petal { font-size: 1.6em; opacity: 0.8; }
+        audio { position: absolute; opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <!-- 【修改点1：请在此处填写你的歌词】 -->
+    <div class="lyric-panel">
+        <p class="lyric-text">“ 这里改成你的歌词 ”</p >
+    </div>
+
+    <!-- 四角装饰：百合花纹 -->
+    <div class="decoration rose-tl">⚜️</div>
+    <div class="decoration rose-tr">⚜️</div>
+    <div class="decoration rose-bl">⚜️</div>
+    <div class="decoration rose-br">⚜️</div>
+
+    <!-- 【修改点2：请确保src路径指向你的MP3文件】 -->
+    <audio controls autoplay loop>
+        <!-- 重要：路径已调整为从pages文件夹正确指向songs文件夹 -->
+        <source src="../songs/song (1).mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+    </audio>
+
+    <script>
+        const config = {
+            snowflakeCount: 20,
+            petalCount: 15,
+            fallSpeed: { min: 3, max: 8 }
+        };
+
+        function createFallingElement(className, emoji, count) {
+            for (let i = 0; i < count; i++) {
+                const element = document.createElement('div');
+                element.className = `falling-element ${className}`;
+                element.innerHTML = emoji;
+                
+                const startPos = Math.random() * 100;
+                const duration = Math.random() * (config.fallSpeed.max - config.fallSpeed.min) + config.fallSpeed.min;
+                const delay = Math.random() * -20;
+                const sizeScale = 0.7 + Math.random() * 0.6;
+                const opacity = 0.5 + Math.random() * 0.5;
+                
+                Object.assign(element.style, {
+                    left: `${startPos}vw`,
+                    animation: `fall linear ${duration}s infinite`,
+                    animationDelay: `${delay}s`,
+                    transform: `scale(${sizeScale})`,
+                    opacity: opacity
+                });
+                
+                const styleSheet = document.createElement('style');
+                styleSheet.textContent = `
+                    @keyframes fall {
+                        to { 
+                            transform: translateY(110vh) scale(${sizeScale}); 
+                        }
+                    }
+                `;
+                document.head.appendChild(styleSheet);
+                document.body.appendChild(element);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            createFallingElement('snowflake', '🌀', config.snowflakeCount);
+            createFallingElement('petal', '💠', Math.floor(config.petalCount / 2));
+            createFallingElement('petal', '🌸', Math.ceil(config.petalCount / 2));
+            
+            // 解决浏览器自动播放限制
+            document.body.addEventListener('click', function initAudio() {
+                const audio = document.querySelector('audio');
+                if (audio && audio.paused) {
+                    audio.play();
+                }
+                document.body.removeEventListener('click', initAudio);
+            });
+        });
+    </script>
+</body>
+</html>
